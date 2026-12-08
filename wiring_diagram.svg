@@ -1,0 +1,161 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1500" height="1000" viewBox="0 0 1500 1000" font-family="Segoe UI, Arial, sans-serif">
+<style>
+.title{font-size:19px;font-weight:700;text-anchor:middle;fill:#0f172a}
+.sub{font-size:13px;text-anchor:middle;fill:#475569}
+.pin{font-size:14px;font-weight:600;fill:#0f172a}
+.wl{font-size:13px;fill:#334155;font-weight:600}
+.note{font-size:14px;fill:#1e293b}
+.h1{font-size:26px;font-weight:700;fill:#0f172a}
+</style>
+<rect width="1500" height="1000" fill="#f8fafc"/>
+<text x="40" y="48" class="h1">ESP32 Automatic Guitar Tuner — Wiring Diagram</text>
+<text x="40" y="74" class="note">Pin labels match the code. Box positions are schematic, not the physical pin order on the boards.</text>
+<rect x="750" y="110" width="200" height="540" rx="10" fill="#dbeafe" stroke="#334155" stroke-width="2"/>
+<text x="850.0" y="136" class="title">ESP32</text>
+<text x="850.0" y="156" class="sub">DevKit (30/38 pin)</text>
+<circle cx="750" cy="170" r="4.5" fill="#fff" stroke="#334155" stroke-width="2"/>
+<text x="760" y="175" class="pin" text-anchor="start">3V3</text>
+<circle cx="750" cy="210" r="4.5" fill="#fff" stroke="#334155" stroke-width="2"/>
+<text x="760" y="215" class="pin" text-anchor="start">GND</text>
+<circle cx="750" cy="250" r="4.5" fill="#fff" stroke="#334155" stroke-width="2"/>
+<text x="760" y="255" class="pin" text-anchor="start">GPIO34</text>
+<circle cx="750" cy="365" r="4.5" fill="#fff" stroke="#334155" stroke-width="2"/>
+<text x="760" y="370" class="pin" text-anchor="start">GPIO32</text>
+<circle cx="750" cy="415" r="4.5" fill="#fff" stroke="#334155" stroke-width="2"/>
+<text x="760" y="420" class="pin" text-anchor="start">GPIO33</text>
+<circle cx="750" cy="470" r="4.5" fill="#fff" stroke="#334155" stroke-width="2"/>
+<text x="760" y="475" class="pin" text-anchor="start">GPIO25</text>
+<circle cx="750" cy="520" r="4.5" fill="#fff" stroke="#334155" stroke-width="2"/>
+<text x="760" y="525" class="pin" text-anchor="start">GPIO26</text>
+<circle cx="750" cy="570" r="4.5" fill="#fff" stroke="#334155" stroke-width="2"/>
+<text x="760" y="575" class="pin" text-anchor="start">GPIO27</text>
+<circle cx="950" cy="170" r="4.5" fill="#fff" stroke="#334155" stroke-width="2"/>
+<text x="940" y="175" class="pin" text-anchor="end">GND</text>
+<circle cx="950" cy="210" r="4.5" fill="#fff" stroke="#334155" stroke-width="2"/>
+<text x="940" y="215" class="pin" text-anchor="end">VIN (5V)</text>
+<circle cx="950" cy="330" r="4.5" fill="#fff" stroke="#334155" stroke-width="2"/>
+<text x="940" y="335" class="pin" text-anchor="end">GPIO21</text>
+<circle cx="950" cy="380" r="4.5" fill="#fff" stroke="#334155" stroke-width="2"/>
+<text x="940" y="385" class="pin" text-anchor="end">GPIO22</text>
+<text x="850" y="625" class="sub" text-anchor="middle">USB → PC (programming)</text>
+<rect x="290" y="120" width="180" height="200" rx="10" fill="#fef3c7" stroke="#334155" stroke-width="2"/>
+<text x="380.0" y="146" class="title">MAX9814</text>
+<text x="380.0" y="166" class="sub">microphone amp</text>
+<circle cx="470" cy="170" r="4.5" fill="#fff" stroke="#334155" stroke-width="2"/>
+<text x="460" y="175" class="pin" text-anchor="end">VDD</text>
+<circle cx="470" cy="210" r="4.5" fill="#fff" stroke="#334155" stroke-width="2"/>
+<text x="460" y="215" class="pin" text-anchor="end">GND</text>
+<circle cx="470" cy="250" r="4.5" fill="#fff" stroke="#334155" stroke-width="2"/>
+<text x="460" y="255" class="pin" text-anchor="end">OUT</text>
+<circle cx="470" cy="280" r="4.5" fill="#fff" stroke="#334155" stroke-width="2"/>
+<text x="460" y="285" class="pin" text-anchor="end">GAIN</text>
+<circle cx="470" cy="305" r="4.5" fill="#fff" stroke="#334155" stroke-width="2"/>
+<text x="460" y="310" class="pin" text-anchor="end">AR</text>
+<text x="482" y="285" class="wl" text-anchor="start">not connected</text>
+<text x="482" y="310" class="wl" text-anchor="start">not connected</text>
+<path d="M470,170 L750,170" fill="none" stroke="#e11d48" stroke-width="4" stroke-linejoin="round" stroke-linecap="round"/>
+<text x="610" y="162" class="wl" text-anchor="middle">3.3 V</text>
+<path d="M470,210 L750,210" fill="none" stroke="#111827" stroke-width="4" stroke-linejoin="round" stroke-linecap="round"/>
+<text x="610" y="202" class="wl" text-anchor="middle">GND</text>
+<path d="M470,250 L750,250" fill="none" stroke="#d4a20b" stroke-width="4" stroke-linejoin="round" stroke-linecap="round"/>
+<text x="610" y="242" class="wl" text-anchor="middle">audio signal</text>
+<path d="M750,365 L660,365" fill="none" stroke="#0d9488" stroke-width="4" stroke-linejoin="round" stroke-linecap="round"/>
+<circle cx="660" cy="365" r="4" fill="#0d9488"/>
+<circle cx="620" cy="365" r="4" fill="#111827"/>
+<line x1="618" y1="351" x2="662" y2="351" stroke="#0f172a" stroke-width="3"/>
+<line x1="640" y1="351" x2="640" y2="339" stroke="#0f172a" stroke-width="3"/>
+<text x="550" y="370" class="pin" text-anchor="end">BUTTON 1 (string / mode)</text>
+<path d="M620,365 L570,365 L570,379" fill="none" stroke="#111827" stroke-width="4" stroke-linejoin="round" stroke-linecap="round"/>
+<line x1="559.0" y1="379" x2="581.0" y2="379" stroke="#111827" stroke-width="3"/>
+<line x1="563.0" y1="384" x2="577.0" y2="384" stroke="#111827" stroke-width="3"/>
+<line x1="567.0" y1="389" x2="573.0" y2="389" stroke="#111827" stroke-width="3"/>
+<path d="M750,415 L660,415" fill="none" stroke="#db2777" stroke-width="4" stroke-linejoin="round" stroke-linecap="round"/>
+<circle cx="660" cy="415" r="4" fill="#db2777"/>
+<circle cx="620" cy="415" r="4" fill="#111827"/>
+<line x1="618" y1="401" x2="662" y2="401" stroke="#0f172a" stroke-width="3"/>
+<line x1="640" y1="401" x2="640" y2="389" stroke="#0f172a" stroke-width="3"/>
+<text x="550" y="420" class="pin" text-anchor="end">BUTTON 2 (auto-tune start)</text>
+<path d="M620,415 L570,415 L570,429" fill="none" stroke="#111827" stroke-width="4" stroke-linejoin="round" stroke-linecap="round"/>
+<line x1="559.0" y1="429" x2="581.0" y2="429" stroke="#111827" stroke-width="3"/>
+<line x1="563.0" y1="434" x2="577.0" y2="434" stroke="#111827" stroke-width="3"/>
+<line x1="567.0" y1="439" x2="573.0" y2="439" stroke="#111827" stroke-width="3"/>
+<rect x="290" y="440" width="280" height="280" rx="10" fill="#fee2e2" stroke="#334155" stroke-width="2"/>
+<text x="430.0" y="466" class="title">L298N</text>
+<text x="430.0" y="486" class="sub">motor driver</text>
+<circle cx="570" cy="470" r="4.5" fill="#fff" stroke="#334155" stroke-width="2"/>
+<text x="560" y="475" class="pin" text-anchor="end">ENA</text>
+<circle cx="570" cy="520" r="4.5" fill="#fff" stroke="#334155" stroke-width="2"/>
+<text x="560" y="525" class="pin" text-anchor="end">IN1</text>
+<circle cx="570" cy="570" r="4.5" fill="#fff" stroke="#334155" stroke-width="2"/>
+<text x="560" y="575" class="pin" text-anchor="end">IN2</text>
+<text x="510" y="508" class="wl" text-anchor="end">remove ENA jumper</text>
+<path d="M570,470 L750,470" fill="none" stroke="#ea580c" stroke-width="4" stroke-linejoin="round" stroke-linecap="round"/>
+<text x="660" y="462" class="wl" text-anchor="middle">PWM speed</text>
+<path d="M570,520 L750,520" fill="none" stroke="#9333ea" stroke-width="4" stroke-linejoin="round" stroke-linecap="round"/>
+<text x="660" y="512" class="wl" text-anchor="middle">direction A</text>
+<path d="M570,570 L750,570" fill="none" stroke="#16a34a" stroke-width="4" stroke-linejoin="round" stroke-linecap="round"/>
+<text x="660" y="562" class="wl" text-anchor="middle">direction B</text>
+<circle cx="290" cy="560" r="4.5" fill="#fff" stroke="#334155" stroke-width="2"/>
+<text x="300" y="565" class="pin" text-anchor="start">OUT1</text>
+<circle cx="290" cy="620" r="4.5" fill="#fff" stroke="#334155" stroke-width="2"/>
+<text x="300" y="625" class="pin" text-anchor="start">OUT2</text>
+<circle cx="330" cy="720" r="4.5" fill="#fff" stroke="#334155" stroke-width="2"/>
+<text x="330" y="710" class="pin" text-anchor="middle">12V</text>
+<circle cx="420" cy="720" r="4.5" fill="#fff" stroke="#334155" stroke-width="2"/>
+<text x="420" y="710" class="pin" text-anchor="middle">GND</text>
+<circle cx="520" cy="720" r="4.5" fill="#fff" stroke="#334155" stroke-width="2"/>
+<text x="520" y="710" class="pin" text-anchor="middle">5V</text>
+<text x="430" y="680" class="wl" text-anchor="middle">keep 5V-EN jumper ON</text>
+<circle cx="140" cy="590" r="58" fill="#e2e8f0" stroke="#334155" stroke-width="2"/>
+<text x="140" y="600" class="title" style="font-size:30px">M</text>
+<text x="140" y="672" class="pin" text-anchor="middle">Gearmotor</text>
+<text x="140" y="690" class="wl" text-anchor="middle">(Pololu 380:1 HPCB 6V)</text>
+<text x="140" y="708" class="wl" text-anchor="middle">+ 3D-printed peg socket</text>
+<path d="M290,560 L240,560 L190,560" fill="none" stroke="#92400e" stroke-width="4" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M290,620 L190,620" fill="none" stroke="#92400e" stroke-width="4" stroke-linejoin="round" stroke-linecap="round"/>
+<circle cx="190" cy="560" r="4" fill="#92400e"/><circle cx="190" cy="620" r="4" fill="#92400e"/>
+<rect x="280" y="850" width="200" height="100" rx="10" fill="#dcfce7" stroke="#334155" stroke-width="2"/>
+<text x="380.0" y="876" class="title">Battery 7.4 V</text>
+<text x="380.0" y="896" class="sub">2S Li-ion / LiPo (or 6×AA)</text>
+<circle cx="330" cy="850" r="4.5" fill="#fff" stroke="#334155" stroke-width="2"/>
+<circle cx="420" cy="850" r="4.5" fill="#fff" stroke="#334155" stroke-width="2"/>
+<text x="316" y="842" class="pin" text-anchor="end">+</text>
+<text x="434" y="842" class="pin" text-anchor="start">−</text>
+<path d="M330,720 L330,850" fill="none" stroke="#e11d48" stroke-width="4" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M420,720 L420,850" fill="none" stroke="#111827" stroke-width="4" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M520,720 L520,780 L1000,780 L1000,210 L950,210" fill="none" stroke="#e11d48" stroke-width="4" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M420,810 L1050,810 L1050,170 L950,170" fill="none" stroke="#111827" stroke-width="4" stroke-linejoin="round" stroke-linecap="round"/>
+<circle cx="420" cy="810" r="6" fill="#111827"/>
+<text x="760" y="772" class="wl" text-anchor="middle">5 V from L298N → ESP32 VIN + OLED</text>
+<text x="760" y="802" class="wl" text-anchor="middle">common GND (battery − , L298N, ESP32, OLED)</text>
+<rect x="1180" y="230" width="260" height="200" rx="10" fill="#ede9fe" stroke="#334155" stroke-width="2"/>
+<text x="1310.0" y="256" class="title">0.96" OLED</text>
+<text x="1310.0" y="276" class="sub">SSD1306 · I2C 0x3C</text>
+<rect x="1235" y="300" width="185" height="50" fill="#0b1220" stroke="#334155" stroke-width="2"/>
+<text x="1330.0" y="331" class="pin" text-anchor="middle" style="font-family:Consolas,monospace;fill:#7dd3fc">A2  +0c  IN TUNE</text>
+<circle cx="1180" cy="260" r="4.5" fill="#fff" stroke="#334155" stroke-width="2"/>
+<text x="1190" y="265" class="pin" text-anchor="start">GND</text>
+<circle cx="1180" cy="290" r="4.5" fill="#fff" stroke="#334155" stroke-width="2"/>
+<text x="1190" y="295" class="pin" text-anchor="start">VCC</text>
+<circle cx="1180" cy="330" r="4.5" fill="#fff" stroke="#334155" stroke-width="2"/>
+<text x="1190" y="335" class="pin" text-anchor="start">SDA</text>
+<circle cx="1180" cy="380" r="4.5" fill="#fff" stroke="#334155" stroke-width="2"/>
+<text x="1190" y="385" class="pin" text-anchor="start">SCL</text>
+<path d="M1050,260 L1180,260" fill="none" stroke="#111827" stroke-width="4" stroke-linejoin="round" stroke-linecap="round"/>
+<circle cx="1050" cy="260" r="6" fill="#111827"/>
+<path d="M1000,290 L1043,290 A7,7 0 0 1 1057,290 L1180,290" fill="none" stroke="#e11d48" stroke-width="4" stroke-linejoin="round" stroke-linecap="round"/>
+<circle cx="1000" cy="290" r="6" fill="#e11d48"/>
+<path d="M950,330 L993,330 A7,7 0 0 1 1007,330 L1043,330 A7,7 0 0 1 1057,330 L1180,330" fill="none" stroke="#2563eb" stroke-width="4" stroke-linejoin="round" stroke-linecap="round"/>
+<text x="1115" y="322" class="wl" text-anchor="middle">SDA</text>
+<path d="M950,380 L993,380 A7,7 0 0 1 1007,380 L1043,380 A7,7 0 0 1 1057,380 L1180,380" fill="none" stroke="#16a34a" stroke-width="4" stroke-linejoin="round" stroke-linecap="round"/>
+<text x="1115" y="372" class="wl" text-anchor="middle">SCL</text>
+<rect x="560" y="835" width="900" height="150" rx="10" fill="#fff" stroke="#cbd5e1"/>
+<text x="580" y="860" class="note" style="font-weight:700">Notes</text>
+<text x="580" y="877" class="note" style="">• Mic: VDD to 3V3 (not 5V). GAIN and AR left unconnected = maximum gain (60 dB).</text>
+<text x="580" y="894" class="note" style="">• Buttons: one leg to the GPIO, other leg to GND. Code uses INPUT_PULLUP (pressed = LOW).</text>
+<text x="580" y="911" class="note" style="">• L298N: take OFF the ENA jumper so GPIO25 controls speed. Keep the 5V-EN jumper ON (battery ≤ 12 V).</text>
+<text x="580" y="928" class="note" style="">• L298N loses ~2 V, so a 7.4 V battery gives the 6 V motor about its rated voltage.</text>
+<text x="580" y="945" class="note" style="">• All GNDs must be connected together. A dot on a wire = joined; a hop = crossing, not joined.</text>
+<text x="580" y="962" class="note" style="">• While the battery is connected, it powers everything through VIN. USB can stay plugged in for the Serial Monitor.</text>
+<text x="580" y="979" class="note" style="">• OLED: VCC works on 3.3 V or 5 V. Check the pin order printed on your OLED board (often GND VCC SCL SDA).</text>
+</svg>
