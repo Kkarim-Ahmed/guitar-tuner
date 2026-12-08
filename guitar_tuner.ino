@@ -9,9 +9,19 @@
   Buttons:
     Button 1  short press : change mode  AUTO -> E2 -> A2 -> D3 -> G3 -> B3 -> E4 -> AUTO
               hold 2 s    : power off (deep sleep). Press Button 1 again to turn on.
-    Button 2  short press : auto-tune ON/OFF (motor turns the peg; needs motor + battery)
+    Button 2  short press : auto-tune ON/OFF. Pluck the string; the motor turns the peg
+                            until it is in tune, then stops. Keep plucking if it fades.
 
-  Serial Monitor 115200 baud: tuning lines (also read by tuner_viewer.py) and button events.
+  Auto-tune:
+    - Locks onto the first string it hears (or the string chosen with Button 1).
+    - Learns how far each motor pulse moves the pitch and sizes the next pulse.
+    - Always finishes by tightening (sharp -> goes a bit below, then comes up).
+    - If the motor turns the wrong way it notices, reverses, and remembers it.
+    - Stops if the peg doesn't move (check the socket) or after 60 s.
+
+  Serial Monitor 115200 baud: tuning lines (also read by tuner_viewer.py) and events.
+  Motor test from the Serial Monitor:  t = tighten pulse,  l = loosen pulse,
+                                       r = reverse motor direction (saved)
 */
 
 #include <Arduino.h>
@@ -19,6 +29,7 @@
 #include <Adafruit_GFX.h>
 #include <Adafruit_SSD1306.h>
 #include <math.h>
+#include <Preferences.h>
 #include "driver/rtc_io.h"
 
 // ---------------- Pins ----------------
@@ -39,10 +50,13 @@ const float IN_TUNE_CENTS = 5.0;
 const float CLARITY_MIN   = 0.80;
 
 // ---------------- Motor settings (auto-tune) ----------------
-const bool  TIGHTEN_IS_IN1 = true;  // flip if the motor turns the wrong way
-const int   MOTOR_PWM      = 200;   // 0..255
-const int   PULSE_MIN_MS   = 30;
-const int   PULSE_MAX_MS   = 300;
+const int   MOTOR_PWM      = 255;   // 0..255 (full power: L298N already drops ~2 V)
+const int   PULSE_MIN_MS   = 25;    // shortest motor pulse
+const int   PULSE_MAX_MS   = 600;   // longest motor pulse
+const int   SETTLE_MS      = 120;   // wait after a pulse before measuring
+const float START_GAIN     = 0.3;   // first guess: cents of pitch change per ms of motor
+const float SHARP_UNDERSHOOT = 15;  // when sharp, loosen to this many cents below, then tighten
+const unsigned long AUTOTUNE_TIMEOUT_MS = 60000;
 
 struct GuitarString { const char* name; const char* shortName; float freq; };
 const GuitarString STRINGS[6] = {
@@ -61,6 +75,18 @@ int   inTuneCount = 0;
 float smoothFreq = 0;
 int   lastString = -1;
 unsigned long lastHeard = 0;
+
+// auto-tune state
+Preferences prefs;
+bool  tightenIsIn1 = true;          // motor direction, learned and saved
+int   lockedString = -1;
+float gainCpm = START_GAIN;         // cents per ms of motor
+bool  pulsePending = false;         // a pulse was made; next reading checks its effect
+bool  lastPulseTighten = true;
+int   lastPulseMs = 0;
+float centsBefore = 0;
+int   noMoveCount = 0, wrongDirCount = 0;
+unsigned long autoStart = 0;
 
 float samples[N];
 const int MIN_LAG = SAMPLE_RATE / MAX_FREQ;
@@ -169,13 +195,99 @@ void motorStop() {
 }
 
 void motorPulse(bool tighten, int ms) {
-  bool in1 = (tighten == TIGHTEN_IS_IN1);
+  bool in1 = (tighten == tightenIsIn1);
   digitalWrite(MOTOR_IN1, in1 ? HIGH : LOW);
   digitalWrite(MOTOR_IN2, in1 ? LOW : HIGH);
   analogWrite(MOTOR_EN, MOTOR_PWM);
   delay(ms);
   motorStop();
-  delay(150);                        // let the string settle before measuring again
+  delay(SETTLE_MS);                  // let the string settle before measuring again
+}
+
+void reverseMotor() {
+  tightenIsIn1 = !tightenIsIn1;
+  prefs.putBool("dirIn1", tightenIsIn1);
+  Serial.printf("[MOTOR] direction reversed (tighten = %s), saved\n", tightenIsIn1 ? "IN1" : "IN2");
+}
+
+void startAutoTune() {
+  autoTune = true;
+  lockedString = (mode >= 0) ? mode : -1;
+  gainCpm = START_GAIN;
+  pulsePending = false;
+  noMoveCount = wrongDirCount = inTuneCount = 0;
+  autoStart = millis();
+  Serial.println("[AUTO] ON - pluck the string");
+  showMessage("AUTO-TUNE", "ON - pluck the string");
+}
+
+void stopAutoTune(const char* big, const char* small) {
+  autoTune = false;
+  motorStop();
+  pulsePending = false;
+  lockedString = -1;
+  Serial.printf("[AUTO] OFF - %s %s\n", big, small);
+  showMessage(big, small);
+}
+
+// Called with every new pitch reading while auto-tune is on.
+void autoTuneStep(float cents) {
+  if (millis() - autoStart > AUTOTUNE_TIMEOUT_MS) { stopAutoTune("TIMEOUT", "took over 60 s"); return; }
+
+  // 1) Check what the last pulse did, and learn from it
+  if (pulsePending) {
+    pulsePending = false;
+    float moved = cents - centsBefore;                 // tightening should raise the pitch
+    float useful = lastPulseTighten ? moved : -moved;  // > 0 = moved the right way
+    if (useful > 2) {
+      gainCpm = constrain(0.5f * gainCpm + 0.5f * useful / lastPulseMs, 0.02f, 3.0f);
+      noMoveCount = wrongDirCount = 0;
+    } else if (useful < -2) {
+      noMoveCount = 0;
+      if (++wrongDirCount >= 2) {                      // twice the wrong way -> motor is reversed
+        wrongDirCount = 0;
+        reverseMotor();
+        showMessage("REVERSED", "motor direction fixed");
+        delay(800);
+      }
+    } else if (++noMoveCount >= 6) {
+      stopAutoTune("NO MOVE", "check motor & socket");
+      return;
+    }
+  }
+
+  // 2) Done?
+  if (fabsf(cents) <= IN_TUNE_CENTS) {
+    if (++inTuneCount >= 3) { stopAutoTune("TUNED!", "auto-tune off"); delay(1500); }
+    return;
+  }
+  inTuneCount = 0;
+
+  // 3) Next pulse. Flat -> tighten to just under target. Sharp -> loosen below, then tighten.
+  bool tighten = cents < 0;
+  float amount = tighten ? -cents * 0.8f : cents + SHARP_UNDERSHOOT;
+  int ms = (int)(amount / gainCpm);
+  if (noMoveCount > 0) ms *= (1 + noMoveCount);        // gear backlash / stiff peg: push longer
+  ms = constrain(ms, PULSE_MIN_MS, PULSE_MAX_MS);
+
+  Serial.printf("[AUTO] %s %d ms (gain %.2f c/ms)\n", tighten ? "tighten" : "loosen", ms, gainCpm);
+  centsBefore = cents;
+  lastPulseTighten = tighten;
+  lastPulseMs = ms;
+  pulsePending = true;
+  motorPulse(tighten, ms);
+}
+
+void handleSerial() {
+  while (Serial.available()) {
+    char c = Serial.read();
+    if (c == 't' || c == 'l') {
+      Serial.printf("[MOTOR] test %s 300 ms\n", c == 't' ? "tighten" : "loosen");
+      motorPulse(c == 't', 300);
+    } else if (c == 'r') {
+      reverseMotor();
+    }
+  }
 }
 
 // =====================================================================
@@ -209,18 +321,16 @@ void handleButtons() {
   } else if (b1Held || b1Latch) {
     b1Held = false;
     mode = (mode >= 5) ? -1 : mode + 1;
-    inTuneCount = 0;
+    if (autoTune) stopAutoTune("AUTO-TUNE", "OFF");
     Serial.printf("[BTN1] mode = %s\n", mode < 0 ? "AUTO" : STRINGS[mode].shortName);
     showIdle();
   }
 
   // Button 2: press = auto-tune on/off
   if ((b2 || b2Latch) && !b2Held) {
-    autoTune = !autoTune;
-    inTuneCount = 0;
-    if (!autoTune) motorStop();
-    Serial.printf("[BTN2] auto-tune %s\n", autoTune ? "ON" : "OFF");
-    showMessage("AUTO-TUNE", autoTune ? "ON - pluck the string" : "OFF");
+    Serial.println("[BTN2] pressed");
+    if (autoTune) stopAutoTune("AUTO-TUNE", "OFF");
+    else          startAutoTune();
     delay(700);
     showIdle();
   }
@@ -308,6 +418,8 @@ void setup() {
   pinMode(MOTOR_IN2, OUTPUT);
   pinMode(MOTOR_EN, OUTPUT);
   motorStop();
+  prefs.begin("tuner", false);
+  tightenIsIn1 = prefs.getBool("dirIn1", true);
 
   analogReadResolution(12);
   analogSetPinAttenuation(MIC_PIN, ADC_11db);
@@ -321,10 +433,12 @@ void setup() {
   delay(1000);
   showIdle();
   Serial.println("Button 1: mode (hold 2s = power off) | Button 2: auto-tune");
+  Serial.printf("Motor: tighten = %s. Serial test: t / l / r\n", tightenIsIn1 ? "IN1" : "IN2");
 }
 
 void loop() {
   handleButtons();
+  handleSerial();
 
   float rms = captureSamples();
   if (rms < SILENCE_RMS) {
@@ -335,11 +449,17 @@ void loop() {
   float f = detectPitch();
   if (f <= 0) return;
 
-  int s = (mode < 0) ? closestString(f) : mode;
+  int s = (lockedString >= 0) ? lockedString : (mode < 0) ? closestString(f) : mode;
   float rawCents = centsOff(f, STRINGS[s].freq);
-  if (fabsf(rawCents) > 600) return;   // fixed mode: ignore notes far from the chosen string
+  if (fabsf(rawCents) > 600) return;   // ignore notes far from the chosen/locked string
 
-  if (s != lastString || fabsf(f - smoothFreq) > smoothFreq * 0.06f) smoothFreq = f;
+  if (autoTune && lockedString < 0) {
+    lockedString = s;
+    Serial.printf("[AUTO] tuning %s\n", STRINGS[s].name);
+  }
+
+  // Smooth the display while playing; use raw readings during auto-tune (pitch is moving)
+  if (autoTune || s != lastString || fabsf(f - smoothFreq) > smoothFreq * 0.06f) smoothFreq = f;
   else smoothFreq = 0.6f * smoothFreq + 0.4f * f;
   lastString = s;
   lastHeard = millis();
@@ -352,20 +472,5 @@ void loop() {
   Serial.printf("%-17s  %7.2f Hz (target %6.2f)  %+6.1f cents  %s\n",
                 STRINGS[s].name, smoothFreq, STRINGS[s].freq, cents, action);
 
-  // ---- Auto-tune: nudge the peg, then measure again ----
-  if (autoTune) {
-    if (fabsf(cents) <= IN_TUNE_CENTS) {
-      if (++inTuneCount >= 3) {
-        Serial.println("[AUTO] string in tune - auto-tune OFF");
-        autoTune = false;
-        inTuneCount = 0;
-        showMessage("TUNED!", "auto-tune off");
-        delay(1500);
-      }
-    } else {
-      inTuneCount = 0;
-      int ms = constrain((int)(fabsf(cents) * 3), PULSE_MIN_MS, PULSE_MAX_MS);
-      motorPulse(cents < 0, ms);       // flat -> tighten, sharp -> loosen
-    }
-  }
+  if (autoTune) autoTuneStep(cents);
 }
