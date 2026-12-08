@@ -108,8 +108,8 @@
 <text x="430" y="680" class="wl" text-anchor="middle">keep 5V-EN jumper ON</text>
 <circle cx="140" cy="590" r="58" fill="#e2e8f0" stroke="#334155" stroke-width="2"/>
 <text x="140" y="600" class="title" style="font-size:30px">M</text>
-<text x="140" y="672" class="pin" text-anchor="middle">Gearmotor</text>
-<text x="140" y="690" class="wl" text-anchor="middle">(Pololu 380:1 HPCB 6V)</text>
+<text x="140" y="672" class="pin" text-anchor="middle">N20 gear motor</text>
+<text x="140" y="690" class="wl" text-anchor="middle">(6 V, 30–150 RPM, 2 wires)</text>
 <text x="140" y="708" class="wl" text-anchor="middle">+ 3D-printed peg socket</text>
 <path d="M290,560 L240,560 L190,560" fill="none" stroke="#92400e" stroke-width="4" stroke-linejoin="round" stroke-linecap="round"/>
 <path d="M290,620 L190,620" fill="none" stroke="#92400e" stroke-width="4" stroke-linejoin="round" stroke-linecap="round"/>
@@ -154,7 +154,7 @@
 <text x="580" y="877" class="note" style="">• Mic: VDD to 3V3 (not 5V). GAIN and AR left unconnected = maximum gain (60 dB).</text>
 <text x="580" y="894" class="note" style="">• Buttons: one leg to the GPIO, other leg to GND. Code uses INPUT_PULLUP (pressed = LOW).</text>
 <text x="580" y="911" class="note" style="">• L298N: take OFF the ENA jumper so GPIO25 controls speed. Keep the 5V-EN jumper ON (battery ≤ 12 V).</text>
-<text x="580" y="928" class="note" style="">• L298N loses ~2 V, so a 7.4 V battery gives the 6 V motor about its rated voltage.</text>
+<text x="580" y="928" class="note" style="">• L298N loses ~2 V: 7.4 V battery → ~6 V at the N20. If your N20 is 12 V, use an 11.1 V (3-cell) battery instead.</text>
 <text x="580" y="945" class="note" style="">• All GNDs must be connected together. A dot on a wire = joined; a hop = crossing, not joined.</text>
 <text x="580" y="962" class="note" style="">• While the battery is connected, it powers everything through VIN. USB can stay plugged in for the Serial Monitor.</text>
 <text x="580" y="979" class="note" style="">• OLED: VCC works on 3.3 V or 5 V. Check the pin order printed on your OLED board (often GND VCC SCL SDA).</text>

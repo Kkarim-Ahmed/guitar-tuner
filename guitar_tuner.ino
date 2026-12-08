@@ -1,5 +1,5 @@
 /*
-  ESP32 Guitar Tuner  -  mic + 0.96" I2C OLED (SSD1306) + 2 buttons (+ L298N motor, later)
+  ESP32 Guitar Tuner  -  mic + 0.96" I2C OLED (SSD1306) + 2 buttons + L298N + N20 gear motor
 
   Wiring (see connections.png on the Desktop):
     MAX9814 OUT -> GPIO 34      OLED SDA -> GPIO 21, SCL -> GPIO 22
