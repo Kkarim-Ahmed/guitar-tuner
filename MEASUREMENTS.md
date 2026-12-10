@@ -29,7 +29,8 @@ All lengths in millimetres unless noted.
 | Key slot | 23.5 × 9.0 mm | +1.5 / +1.0 over the key |
 | Slot depth | 10.0 mm | stays 3.5 mm clear of the metal tuner |
 | Slot lead-in chamfer | 1.5 mm | |
-| Shaft bore | Ø 3.15 mm, flat at 2.65 mm | +0.15 for PLA |
+| Shaft bore | D-shape, Ø 3.30 mm, 2.80 mm across the flat | +0.30 for PLA (holes print small) |
+| Bore lead-in | 0.6 mm D-shaped funnel at the mouth | |
 | Bore depth | 8.5 mm | 0.5 mm shorter than the shaft |
 | Set-screw hole | Ø 2.5 mm (M3 self-tapping) | optional |
 | Hub diameter | 10.0 mm | |
@@ -38,6 +39,20 @@ All lengths in millimetres unless noted.
 | Volume | ~8.3 cm³ | |
 
 Print slot-side down, no supports, 0.2 mm layers, 4 walls, ≥40 % infill.
+
+## Motor holder (3d_parts/motor_holder.stl, PLA)
+
+Stops the N20 body spinning when the key gets stiff: the twist goes into the handle.
+
+| What | Size | Note |
+|---|---|---|
+| Motor pocket | 12.2 × 10.2 mm, 21.5 mm deep | +0.2 snug fit; N20 12 × 10 mm (standard, not measured) |
+| Gearbox sticks out | 2.5 mm | adapter never rubs on the holder |
+| Back wall | 2.0 mm, 9 × 4 mm wire slot | takes the push while tuning |
+| Handle | 70 mm from motor centre, 14 × 8 mm | |
+| Sleeve outside | 17.2 × 15.2 × 23.5 mm | |
+
+Print standing on the back wall (as exported), no supports, 4 walls, ≥40 % infill.
 
 ## Electronics
 

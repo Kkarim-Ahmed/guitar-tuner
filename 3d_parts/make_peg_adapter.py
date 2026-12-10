@@ -21,7 +21,9 @@ SHAFT_LEN     = 9.0    # how far the shaft sticks out
 
 # ---------------- Fit / design choices (PLA) ----------------
 CLEAR_SLOT    = 1.0    # extra room around the key (each direction total)
-CLEAR_SHAFT   = 0.15   # extra room for the shaft (PLA holes print a bit small)
+CLEAR_SHAFT   = 0.30   # extra room for the shaft: small PLA holes print ~0.2-0.3 mm undersize
+                       # still too tight -> 0.35 ; too loose/wobbly -> 0.25
+BORE_CHAMFER  = 0.6    # funnel at the bore mouth so the shaft finds the hole and slides in
 SLOT_DEPTH    = 10.0   # how deep the key goes in (< KEY_HEIGHT so it never touches the metal)
 LEAD_IN       = 1.5    # chamfer at the slot opening so it slides on easily
 WALL          = 3.5    # wall around the slot ends
@@ -48,9 +50,15 @@ body = hub + cone + cup
 # ---------------- D-shaped bore for the N20 shaft ----------------
 r = (SHAFT_D + CLEAR_SHAFT) / 2
 flat_x = (SHAFT_FLAT + CLEAR_SHAFT) - r           # flat plane distance from centre
-bore = Manifold.cylinder(bore_depth + 0.01, r, r, 48).translate([0, 0, -0.01])
+bore = Manifold.cylinder(bore_depth + 0.01, r, r, 96).translate([0, 0, -0.01])
 keep = Manifold.cube([r + flat_x + 1, 2 * r + 2, bore_depth + 1]).translate([-r - 1, -r - 1, -0.5])
-bore = bore ^ keep                                 # intersection -> D shape
+bore = bore ^ keep                                 # intersection -> D shape (same as the shaft)
+# funnel: same D shape, flared at the mouth, so the shaft lines up and slides in
+fr = r + BORE_CHAMFER
+funnel = Manifold.cylinder(BORE_CHAMFER + 0.01, fr, r, 48).translate([0, 0, -0.01])
+funnel = funnel ^ Manifold.cube([fr + flat_x + BORE_CHAMFER + 1, 2 * fr + 2, BORE_CHAMFER + 1]) \
+    .translate([-fr - 1, -fr - 1, -0.5])
+bore = bore + funnel
 
 # optional screw hole through the hub wall onto the flat
 screw = (Manifold.cylinder(HUB_D, SCREW_HOLE_D / 2, SCREW_HOLE_D / 2, 32)
