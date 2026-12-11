@@ -103,8 +103,8 @@ label(430, 680, "keep 5V-EN jumper ON", "wl")
 # Motor
 add('<circle cx="140" cy="590" r="58" fill="#e2e8f0" stroke="#334155" stroke-width="2"/>')
 add('<text x="140" y="600" class="title" style="font-size:30px">M</text>')
-label(140, 672, "Gearmotor", "pin")
-label(140, 690, "(Pololu 380:1 HPCB 6V)", "wl")
+label(140, 672, "N20 gear motor", "pin")
+label(140, 690, "(6 V, 30–150 RPM, 2 wires)", "wl")
 label(140, 708, "+ 3D-printed peg socket", "wl")
 wire([(LX1, 560), (240, 560), (190, 560)], COL["brn"])
 wire([(LX1, 620), (190, 620)], COL["brn"])
@@ -143,7 +143,7 @@ notes = [
     "• Mic: VDD to 3V3 (not 5V). GAIN and AR left unconnected = maximum gain (60 dB).",
     "• Buttons: one leg to the GPIO, other leg to GND. Code uses INPUT_PULLUP (pressed = LOW).",
     "• L298N: take OFF the ENA jumper so GPIO25 controls speed. Keep the 5V-EN jumper ON (battery ≤ 12 V).",
-    "• L298N loses ~2 V, so a 7.4 V battery gives the 6 V motor about its rated voltage.",
+    "• L298N loses ~2 V: 7.4 V battery → ~6 V at the N20. If your N20 is 12 V, use an 11.1 V (3-cell) battery instead.",
     "• All GNDs must be connected together. A dot on a wire = joined; a hop = crossing, not joined.",
     "• While the battery is connected, it powers everything through VIN. USB can stay plugged in for the Serial Monitor.",
     "• OLED: VCC works on 3.3 V or 5 V. Check the pin order printed on your OLED board (often GND VCC SCL SDA).",
