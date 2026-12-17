@@ -235,6 +235,9 @@ void motorPulse(bool tighten, int ms) {
   bool in1 = (tighten == tightenIsIn1);
   digitalWrite(MOTOR_IN1, in1 ? HIGH : LOW);
   digitalWrite(MOTOR_IN2, in1 ? LOW : HIGH);
+  // Soft start: jumping straight to full power pulls a current spike that sags the
+  // battery, the L298N 5 V regulator drops out and the ESP32 browns out (reboots).
+  for (int d = 64; d < MOTOR_PWM; d += 64) { analogWrite(MOTOR_EN, d); delay(4); }
   analogWrite(MOTOR_EN, MOTOR_PWM);
   delay(ms);
   motorStop();
@@ -372,6 +375,11 @@ void powerOff() {
 }
 
 bool powerLatch = false, selectLatch = false;   // set if a button was pressed during sampling
+// When Button 2 is released its contact bounces for a few ms. Without this guard the
+// next sampling pass catches a bounce as a new press -> a second "click" -> tuning that
+// just started gets CANCELLED a moment later.
+const unsigned long DEBOUNCE_MS = 150;
+unsigned long selReleasedAt = 0;
 
 void onSelectClick() {
   Serial.println("[B2] click");
@@ -406,9 +414,13 @@ void handleButtons() {
   if (b) {
     if (!selHeld) { selHeld = true; selHoldDone = false; selDown = millis(); }
     if (!selHoldDone && millis() - selDown > HOLD_MS) { selHoldDone = true; onSelectHold(); }
-  } else if (selHeld || selectLatch) {
+  } else if (selHeld) {
     if (!selHoldDone) onSelectClick();
     selHeld = false;
+    selReleasedAt = millis();
+  } else if (selectLatch) {                  // quick tap that happened during sampling
+    onSelectClick();
+    selReleasedAt = millis();
   }
   powerLatch = selectLatch = false;
 }
@@ -425,7 +437,7 @@ float captureSamples() {
     next += periodUs;
     if ((i & 31) == 0) {                       // also catch quick button taps
       if (digitalRead(BTN_POWER) == LOW) powerLatch = true;
-      if (digitalRead(BTN_SELECT) == LOW) selectLatch = true;
+      if (digitalRead(BTN_SELECT) == LOW && millis() - selReleasedAt > DEBOUNCE_MS) selectLatch = true;
     }
   }
   float mean = 0;
@@ -503,8 +515,12 @@ void setup() {
   Serial.println();
   Serial.println("=== ESP32 Guitar Tuner ===");
   if (esp_sleep_get_wakeup_cause() == ESP_SLEEP_WAKEUP_EXT0) Serial.println("[POWER] on (woken by Button 1)");
+  bool brownout = esp_reset_reason() == ESP_RST_BROWNOUT;
+  Serial.printf("[RESET] reason %d%s\n", (int)esp_reset_reason(),
+                brownout ? " = BROWNOUT (power dipped, motor/battery)" : "");
   initDisplay();
-  showMessage("TUNER", "Ready!");
+  showMessage(brownout ? "LOW POWER" : "TUNER", brownout ? "reset by brownout" : "Ready!");
+  if (brownout) delay(2000);
   while (digitalRead(BTN_POWER) == LOW) delay(10);   // the power-on press must not power off again
   delay(1000);
   Serial.println("Button 1: power on/off | Button 2: click = yes, hold = next string");
